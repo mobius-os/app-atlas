@@ -39,7 +39,7 @@ import {
   prefRead,
   prefWrite,
   toIsoSet,
-  toggleCountryStatus,
+  countryStatusUpdates,
 } from './domain.js'
 import { Globe } from './ui/Globe.jsx'
 import { earthTextureForThisDevice } from './earthTexture.js'
@@ -499,14 +499,8 @@ export default function Atlas({ appId, token }) {
   // rapid taps never race, and a queued/offline write drains itself — no
   // save-chain, no backoff retry, no unsynced flag, no localStorage mirror.
   //
-  // visited and wishlist are mutually exclusive, so marking one clears the
-  // other: we write BOTH documents (each its own serialized update). We pass a
-  // FULL next array computed from each doc's current optimistic value (the raw
-  // code arrays, not the render-derived Sets, which already cross-filter) rather
-  // than mutating inside the updater, because the exclusivity spans two
-  // documents — the crossing-out of the other status can't be expressed as a
-  // single-doc delta. mergeCodeSets then reconciles each write against any
-  // concurrent context, unioning adds and honoring this flip's removals.
+  // Select the mutually exclusive target across both documents, then
+  // update that country on each queue without replacing unrelated changes.
   const applyToggle = useCallback(
     (country, status) => {
       if (!country) return
@@ -517,9 +511,7 @@ export default function Atlas({ appId, token }) {
       // the create/delete/update classification matches what the user saw.
       const wasVisited = beforeVisited.has(country.iso3)
       const wasWishlist = !wasVisited && beforeWishlist.has(country.iso3)
-      const next = toggleCountryStatus(beforeVisited, beforeWishlist, country.iso3, status)
-      const nextVisited = Array.from(next.visited)
-      const nextWishlist = Array.from(next.wishlist)
+      const next = countryStatusUpdates(beforeVisited, beforeWishlist, country.iso3, status)
 
       // item_created / item_deleted / item_updated (Reflection) — one flat
       // signal for the status change so Reflection can tell travel history from
@@ -532,13 +524,13 @@ export default function Atlas({ appId, token }) {
 
       // Surface a dead-letter rejection per document; a queued/offline write
       // resolves (durability 'queued') and is NOT an error.
-      visitedDoc.update(() => nextVisited).catch(() => {
+      visitedDoc.update(next.visited).catch(() => {
         setWriteError(
           `Couldn't save ${country.displayName} — the change was rejected. Try again.`,
         )
         emitSignal('error', { message: 'visited write rejected (dead-letter)', source: 'visited_write' })
       })
-      wishlistDoc.update(() => nextWishlist).catch(() => {
+      wishlistDoc.update(next.wishlist).catch(() => {
         setWriteError(
           `Couldn't save ${country.displayName} — the change was rejected. Try again.`,
         )

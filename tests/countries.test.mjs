@@ -575,3 +575,14 @@ test('mergeCodeSets dedupes and preserves mine-first order for stable React keys
   // mine's order leads (USA, CAN), then theirs contributes the new JPN.
   assert.deepEqual(merged, ['USA', 'CAN', 'JPN'])
 })
+
+test('visited wins an overlap until the next toggle resolves both lists', () => {
+  const visited = ['CAN', 'JPN']
+  const wishlist = ['JPN', 'DEU']
+  const move = toggleCountryStatus(visited, wishlist, 'JPN', 'wishlist')
+  assert.deepEqual([...move.visited], ['CAN'])
+  assert.deepEqual([...move.wishlist], ['JPN', 'DEU'])
+  const clear = toggleCountryStatus(visited, wishlist, 'JPN', 'visited')
+  assert.deepEqual([...clear.visited], ['CAN'])
+  assert.deepEqual([...clear.wishlist], ['DEU'])
+})

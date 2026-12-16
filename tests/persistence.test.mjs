@@ -31,7 +31,7 @@ import assert from 'node:assert/strict'
 
 import { freshEnv, waitFor } from './_runtime-harness.mjs'
 import { createUseDocument, makeStorage, DurableWriteError } from './_runtime-harness.mjs'
-import { mergeCodeSets } from '../domain.js'
+import { countryStatusUpdates, mergeCodeSets } from '../domain.js'
 import { codeSetConflictContext } from '../sync.js'
 
 // Atlas's document options (mirrors the Atlas component's docOpts).
@@ -205,6 +205,23 @@ test('two concurrent in-process updates serialize and both adds survive', async 
   await Promise.all([p1, p2])
   assert.deepEqual(new Set(server.serverValue('visited.json')), new Set(['FRA', 'DEU']))
   d.cleanup()
+})
+
+test('queued Atlas toggles preserve other countries added after the initial snapshot', async t => {
+  const { server } = freshEnv()
+  const s = await newStorage()
+  const d = makeHookDriver()
+  t.after(() => d.cleanup())
+  const useDocument = createUseDocument(s, d.React)
+  const doc = d.mount(() => useDocument('visited.json', atlasDocOpts()))
+  await waitFor(() => doc.status === 'ready')
+
+  const first = countryStatusUpdates(doc.value, [], 'FRA', 'visited')
+  const second = countryStatusUpdates(doc.value, ['DEU'], 'DEU', 'visited')
+  await Promise.all([doc.update(first.visited), doc.update(second.visited)])
+  assert.deepEqual(server.serverValue('visited.json'), ['FRA', 'DEU'])
+  assert.deepEqual(second.wishlist(['DEU', 'CAN']), ['CAN'])
+  assert.deepEqual(second.visited(['DEU', 'JPN']), ['DEU', 'JPN'])
 })
 
 // (d) Reads work offline — the runtime's read-through mirror serves the

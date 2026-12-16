@@ -548,20 +548,34 @@ export function toggleCountryStatus(visitedValues, wishlistValues, iso3, status)
   const visitedSet = toIsoSet(visitedValues)
   const wishlistSet = toIsoSet(wishlistValues)
   if (!iso3) return { visited: visitedSet, wishlist: wishlistSet }
+  // The lists can overlap after independent writes. As in the filters,
+  // visited wins that tie until this toggle resolves the selected country.
   if (status === 'visited') {
+    wishlistSet.delete(iso3)
     if (visitedSet.has(iso3)) visitedSet.delete(iso3)
-    else {
-      visitedSet.add(iso3)
-      wishlistSet.delete(iso3)
-    }
+    else visitedSet.add(iso3)
   } else if (status === 'wishlist') {
-    if (wishlistSet.has(iso3)) wishlistSet.delete(iso3)
-    else {
-      wishlistSet.add(iso3)
-      visitedSet.delete(iso3)
-    }
+    const wasVisited = visitedSet.delete(iso3)
+    if (!wasVisited && wishlistSet.has(iso3)) wishlistSet.delete(iso3)
+    else wishlistSet.add(iso3)
   }
   return { visited: visitedSet, wishlist: wishlistSet }
+}
+
+// Decide the target once across both documents. Apply only that membership
+// to each queue's latest value, not the entire snapshot from the original tap.
+export function countryStatusUpdates(visited, wishlist, iso3, status) {
+  const next = toggleCountryStatus(visited, wishlist, iso3, status)
+  const update = selected => current => {
+    const codes = toIsoSet(current)
+    if (selected) codes.add(iso3)
+    else codes.delete(iso3)
+    return [...codes]
+  }
+  return {
+    visited: update(next.visited.has(iso3)),
+    wishlist: update(next.wishlist.has(iso3)),
+  }
 }
 
 // d3-geo treats a polygon's interior as the side to the LEFT of its ring
