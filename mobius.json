@@ -51,5 +51,25 @@
     "ui/BottomSheet.jsx",
     "ui/SyncPill.jsx",
     "ui/earthRenderer.js"
-  ]
+  ],
+  "store": {
+    "category": "travel",
+    "tagline": "Mark where you've been on a living 3D globe.",
+    "description": "Spin the globe, tap the countries you've visited, and watch your map fill in.",
+    "keywords": [
+      "atlas",
+      "map",
+      "globe",
+      "earth",
+      "countries",
+      "geography"
+    ],
+    "screenshots": [
+      {
+        "src": "static/store/atlas-screen.webp",
+        "alt": "Atlas app with a photographic globe, example visited countries in green and wishlist countries in orange",
+        "label": "Mark where you have been and where you want to go."
+      }
+    ]
+  }
 }
