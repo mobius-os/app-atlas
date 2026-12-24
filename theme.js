@@ -97,7 +97,7 @@ export const CSS = `
   margin: 0 18px 8px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: var(--surface);
   color: var(--text);
   border: 1px solid var(--cb-border);
   font-size: 13px;
@@ -235,7 +235,7 @@ export const CSS = `
 .cb-counter-now {
   font-size: 14px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--text);
 }
 .cb-counter-sep,
 .cb-counter-total {
@@ -626,11 +626,12 @@ export const CSS = `
 .cb-continent-stat strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 600; }
 .cb-continent-stat span { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .cb-continent-stat.is-on {
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--cb-border));
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: var(--focus-edge, color-mix(in srgb, var(--text) 40%, var(--border)));
+  background: var(--sel-fill, var(--surface-2));
 }
+.cb-continent-stat.is-on strong { font-weight: 700; }
 .cb-continent-stat.is-on strong,
-.cb-continent-stat.is-on span { color: var(--accent); }
+.cb-continent-stat.is-on span { color: var(--text); }
 .cb-filters {
   flex: 0 0 auto;
   display: flex;
@@ -656,16 +657,16 @@ export const CSS = `
   transform: scale(0.94);
 }
 .cb-filter.is-on {
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  color: var(--accent);
+  background: var(--sel-fill, var(--surface-2));
+  border-color: var(--focus-edge, color-mix(in srgb, var(--text) 40%, var(--border)));
+  color: var(--text);
 }
 .cb-filter-label {
   display: none;
 }
 @media (hover: hover) {
   .cb-filter:hover { color: var(--text); }
-  .cb-filter.is-on:hover { color: var(--accent); }
+  .cb-filter.is-on:hover { color: var(--text); }
 }
 
 /* mobius-ui:Card v1 — keep in sync; library candidate. Diverge below the marker only. */
@@ -800,14 +801,13 @@ export const CSS = `
 .cb-boundary-note {
   flex-shrink: 0;
   padding: 9px 10px;
-  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--cb-border));
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  background: var(--surface);
 }
 .cb-boundary-note p {
   margin: 0;
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .cb-boundary-note small {
@@ -917,8 +917,7 @@ export const CSS = `
   justify-content: center;
   font-size: 28px;
   line-height: 1;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--cb-border));
+  background: var(--surface-2, var(--surface));
 }
 .cb-empty-title {
   font-size: 16px;
@@ -1104,13 +1103,6 @@ export const CSS = `
    on the proven bottom-sheet UI. Once there is room for a real sidebar, the
    map becomes the hero panel and every browsing control remains in view. */
 @media (min-width: 900px) {
-  .cb-app {
-    background:
-      radial-gradient(circle at 70% 42%,
-        color-mix(in srgb, var(--accent) 5%, transparent),
-        transparent 38%),
-      var(--bg);
-  }
   .cb-header {
     padding: max(20px, env(safe-area-inset-top)) 28px 16px;
     border-bottom: 1px solid color-mix(in srgb, var(--cb-border) 55%, transparent);
