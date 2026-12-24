@@ -837,14 +837,15 @@ export const CSS = `
   transition: background 160ms ease, color 160ms ease, transform 120ms ease;
 }
 .cb-detail-cta {
-  min-height: 44px;
-  padding: 0 12px;
+  position: relative;
+  min-height: var(--card-action-height, 36px);
+  padding: 0 var(--card-action-pad, 16px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: var(--card-action-radius, 9px);
+  font-size: var(--card-action-font, 14px);
   font-weight: 600;
   letter-spacing: 0;
   background: color-mix(in srgb, var(--surface-2, var(--surface)) 88%, transparent);
@@ -859,16 +860,18 @@ export const CSS = `
    indicator on notched phones. */
 .cb-detail-actions {
   flex-shrink: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  justify-content: flex-end;
   gap: 8px;
-  padding: 8px 14px max(8px, env(safe-area-inset-bottom));
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
   border-top: 1px solid color-mix(in srgb, var(--cb-border) 54%, transparent);
   background:
     linear-gradient(180deg,
       color-mix(in srgb, var(--cb-surface-strong) 42%, transparent),
       color-mix(in srgb, var(--cb-surface-strong) 76%, transparent));
 }
+/* Drawn 36px tall, with a 44px touch area. */
+@media (any-pointer: coarse) { .cb-detail-cta::after { content: ''; position: absolute; inset: -5px 0; } }
 .cb-detail-cta:active {
   transform: scale(0.985);
 }
