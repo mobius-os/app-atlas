@@ -601,37 +601,43 @@ export const CSS = `
 }
 .cb-continent-stats {
   flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  padding: 0 14px 8px;
-}
-.cb-continent-stat {
-  min-width: 0;
-  min-height: 44px;
   display: flex;
-  flex-direction: column;
+  gap: 8px;
+  padding: 5px 14px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cb-continent-stats::-webkit-scrollbar { display: none; }
+/* Bubbles: both filters change the list below, so they share one look. The
+   chosen one is filled with the text colour. */
+.cb-continent-stat {
+  position: relative;
+  flex: none;
+  min-height: 36px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 5px 3px;
-  border: 1px solid color-mix(in srgb, var(--cb-border) 70%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--cb-border);
+  border-radius: 999px;
+  background: none;
   color: var(--muted);
-  font: inherit;
-  font-size: 9px;
+  font: 600 14px/1 var(--font);
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
-.cb-continent-stat strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--text); font-weight: 600; }
-.cb-continent-stat span { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+@media (any-pointer: coarse) {
+  .cb-continent-stat::after { content: ''; position: absolute; inset: -5px 0; }
+}
+.cb-continent-stat strong { font-weight: inherit; }
+.cb-continent-stat span { font-variant-numeric: tabular-nums; }
+.cb-filter.is-on,
 .cb-continent-stat.is-on {
-  border-color: var(--focus-edge, color-mix(in srgb, var(--text) 40%, var(--border)));
-  background: var(--sel-fill, var(--surface-2));
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
 }
-.cb-continent-stat.is-on strong { font-weight: 700; }
-.cb-continent-stat.is-on strong,
-.cb-continent-stat.is-on span { color: var(--text); }
 .cb-filters {
   flex: 0 0 auto;
   display: flex;
@@ -643,9 +649,9 @@ export const CSS = `
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   border: 1px solid var(--cb-border);
-  background: var(--cb-surface);
+  background: none;
   color: var(--muted);
   cursor: pointer;
   touch-action: manipulation;
@@ -656,17 +662,12 @@ export const CSS = `
 .cb-filter:active {
   transform: scale(0.94);
 }
-.cb-filter.is-on {
-  background: var(--sel-fill, var(--surface-2));
-  border-color: var(--focus-edge, color-mix(in srgb, var(--text) 40%, var(--border)));
-  color: var(--text);
-}
 .cb-filter-label {
   display: none;
 }
 @media (hover: hover) {
-  .cb-filter:hover { color: var(--text); }
-  .cb-filter.is-on:hover { color: var(--text); }
+  .cb-filter:not(.is-on):hover,
+  .cb-continent-stat:not(.is-on):hover { color: var(--text); }
 }
 
 /* mobius-ui:Card v1 — keep in sync; library candidate. Diverge below the marker only. */
@@ -1175,29 +1176,28 @@ export const CSS = `
     margin: 14px 14px 12px;
   }
   .cb-continent-stats {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .cb-continent-stat {
-    font-size: 9.5px;
+    flex-wrap: wrap;
+    row-gap: 10px;
   }
   .cb-filters {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
   }
   .cb-filter {
+    position: relative;
     width: auto;
-    padding: 0 10px;
+    min-height: 36px;
+    padding: 0 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    font-family: var(--font);
-    font-size: 12px;
-    font-weight: 650;
+    font: 600 14px/1 var(--font);
   }
   .cb-filter-label {
     display: inline;
+  }
+  @media (any-pointer: coarse) {
+    .cb-filter::after { content: ''; position: absolute; inset: -5px 0; }
   }
   .cb-sheet-search {
     background: color-mix(in srgb, var(--surface) 88%, transparent);
