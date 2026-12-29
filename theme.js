@@ -1204,21 +1204,6 @@ export const CSS = `
   }
   .cb-list {
     padding: 0 10px 14px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--cb-border) transparent;
-  }
-  .cb-list::-webkit-scrollbar,
-  .cb-detail-body::-webkit-scrollbar {
-    display: block;
-    width: 8px;
-    height: 8px;
-  }
-  .cb-list::-webkit-scrollbar-thumb,
-  .cb-detail-body::-webkit-scrollbar-thumb {
-    background: var(--cb-border);
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
   }
   .cb-row {
     min-height: 58px;
@@ -1235,8 +1220,6 @@ export const CSS = `
   }
   .cb-detail-body {
     padding: 14px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--cb-border) transparent;
   }
   .cb-info {
     grid-template-columns: 1fr;
